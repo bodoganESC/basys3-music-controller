@@ -1,2 +1,14 @@
 # Ignore Vivado project files
 build/
+
+# Catch any stray Vivado generated files if run outside build/
+*.jou
+*.log
+*.str
+*.xpr
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+.Xil/
