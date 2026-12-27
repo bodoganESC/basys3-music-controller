@@ -1,5 +1,7 @@
 -- Receive module for Basys3 music controller
 
+-- Two input registers (rx_sync1 and rx_sync2) are used to prevent metastability
+
 Library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
@@ -22,7 +24,7 @@ architecture rtl of uart_rx is
     type T_STATE is
         (IDLE,START_BIT,DATA_BITS,STOP_BIT);
     signal STATE          : T_STATE := IDLE;
-    signal rx_sync1       : std_logic := '1'; -- Semnale de sincronizare pentru detectarea schimbarii de bit
+    signal rx_sync1       : std_logic := '1'; -- Sync signals for bit switch detection
     signal rx_sync2       : std_logic := '1';
     constant CLKS_PER_BIT : integer := CLK_FREQ/BAUD_RATE;
     constant HALF_BIT     : integer := CLKS_PER_BIT / 2;
@@ -41,11 +43,11 @@ begin
                 rx_sync1 <= '1';
                 rx_sync2 <= '1';
             else
-                -- Sincronizator
+                -- Syncronizer
                 rx_sync1 <= rx_in;
                 rx_sync2 <= rx_sync1;
                 
-                -- Pulseaza LOW
+                -- Pulses low
                 rx_done <= '0';
                 
                 case state is
@@ -62,7 +64,7 @@ begin
                                 clk_cnt <= 0;
                                 state <= DATA_BITS;
                             else
-                                state <= IDLE; -- Fals pozitiv
+                                state <= IDLE; -- False positive
                             end if;
                         else
                             clk_cnt <= clk_cnt + 1;
