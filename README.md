@@ -9,7 +9,7 @@ https://github.com/user-attachments/assets/8fa2a42b-6f3f-4f54-a44b-9b962cb3550e
 
 ## What It Does
  - Playback control: play/pause, previous/next track and volume control through the 5 directional buttons on the board.
- - Live MM:SS track timer on the 7-seg display (max is 59:59)
+ - Live MM:SS track timer on the 7-seg display (max is 99:59)
  - 16-LED audio visualiser driven by cava
  - Linux integration via playerctl
 
@@ -33,17 +33,20 @@ Debian/Ubuntu:
 ```bash
 sudo apt install playerctl cava
 pip install pyserial
+# Alternatively apt install python3-serial if pyserial doesn't work
 ```
 Fedora:
 ```bash
 sudo dnf install playerctl cava
 pip install pyserial
+# Alternatively dnf install python3-pyserial if pyserial doesn't work
 ```
 ### Start the controller
 ```bash
 # Check your serial port if needed: ls /dev/ttyUSB*
 python3 scripts/music_controller.py
 ```
+If the port your Basys 3 is different than the one in the script, modify line 7 in `music_controller.py`.
 
 ## System Architecture
 

@@ -82,7 +82,7 @@ begin
             rx_done => rx_done_s
         );
 
-    -- 2. 6-Byte Packet Parser: [0xFF, D3, D2, D1, D0, VOL]
+    -- 2. 6-Byte Packet Parser: [0x24, D3, D2, D1, D0, VOL]
     u_packet_parser : entity work.packet_parser
         generic map (
             HEADER_BYTE => x"24"
