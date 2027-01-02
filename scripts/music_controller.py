@@ -10,7 +10,9 @@ HEADER_BYTE = 0x24     # '$' — matches HEADER_BYTE => x"24" in top.vhd
 
 POLL_INTERVAL = 0.25   # Seconds between playerctl MM:SS polls
 SEND_INTERVAL = 0.05   # Seconds between UART frames (20 Hz -> smooth LEDs)
-CAVA_CONFIG = os.path.expanduser("~/.config/cava/basys3.conf")
+CAVA_CONFIG = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "basys3.conf"
+)
 
 BUTTON_COMMANDS = {
     b"P": ["playerctl", "play-pause"],
