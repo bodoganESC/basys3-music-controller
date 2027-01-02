@@ -24,22 +24,20 @@ https://github.com/user-attachments/assets/8fa2a42b-6f3f-4f54-a44b-9b962cb3550e
 
 ## Installation
 ### FPGA Setup
-  1. Open the project in Vivado / add the VHDL sources and `constraints/basys3.xdc`
+  1. Create the project in Vivado for `xc7a35tcpg236-1` or your respective board model / add the VHDL sources and `constraints/basys3.xdc`
   2. Run Synthesis, Implementation and Generate Bitstream.
   3. Connect the Basys 3 via USB and program `top.bit` in Hardware Manager.
 
 ### Run these commands:
 Debian/Ubuntu:
 ```bash
-sudo apt install playerctl cava
-pip install pyserial
-# Alternatively apt install python3-serial if pyserial doesn't work
+sudo apt install playerctl cava python3-serial
+# Alternatively pyserial if the above doesn't work
 ```
 Fedora:
 ```bash
-sudo dnf install playerctl cava
-pip install pyserial
-# Alternatively dnf install python3-pyserial if pyserial doesn't work
+sudo dnf install playerctl cava python3-pyserial
+# Alternatively pip install pyserial if the above doesn't work
 ```
 ### Start the controller
 ```bash
@@ -47,6 +45,7 @@ pip install pyserial
 python3 scripts/music_controller.py
 ```
 If the port your Basys 3 is different than the one in the script, modify line 7 in `music_controller.py`.
+If the script does not work the user may need to be in the dialout group for it to work.
 
 ## System Architecture
 
@@ -63,7 +62,7 @@ flowchart LR
         PP[Packet Parser<br/>6-Byte Frame]
         SEG[7-Segment Controller<br/>MM:SS Display]
         LED[16-LED Visualizer<br/>Volume / Level Bar]
-        BTN[Buttons + Debouncer<br/>FSM Control]
+        BTN[Buttons<br/>Debounce + Edge Detect]
         TX[UART TX]
     end
 
@@ -78,3 +77,11 @@ flowchart LR
     PY -->|playerctl commands| SP
 ```
 
+## Limitations
+ - Packet header being 0x24 ($) is also a valid volume level (36), meaning it could act as a false start byte when receiving mid-late package. Could be fixed by making 36 not a valid volume level or by changing the packet header, with caution that it is not also a valid letter in case of wanting to implement scrolling text on the 7-segment display.
+ - No error handling or receive error checking, fixable using a checksum byte at the end of the package.
+ - Switch 0 is not synchronised, which could cause metastability errors. Easily fixed by flipping the switch twice again.
+ - Blank display after reset.
+ - The debouncer samples all buttons every 10 ms, so long or badly timed bounce could register a press twice.
+ - The timer shows only minutes and seconds and wraps after 99:59. Fixable by adding a check in the python script to make the time scrolling.
+ - The serial port is hardcoded, and the host script supports only Linux.
